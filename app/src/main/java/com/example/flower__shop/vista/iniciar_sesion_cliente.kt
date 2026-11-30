@@ -27,7 +27,6 @@ class iniciar_sesion_cliente : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // 1. Si ya hay sesión iniciada O si cerró sesión antes (modo invitado), va directo a MainActivity
         val prefs = getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE)
         val prefsApp = getSharedPreferences("ConfigApp", Context.MODE_PRIVATE)
 
@@ -36,7 +35,25 @@ class iniciar_sesion_cliente : AppCompatActivity() {
         val volverAtras = intent.getBooleanExtra("volver_atras", false)
 
         if ((sesionActiva || esInvitado) && !volverAtras) {
-            startActivity(Intent(this, MainActivity::class.java))
+            val tipoUsuario = prefs.getString("tipo_usuario", "cliente") ?: "cliente"
+            val rol = prefs.getString("rol", "") ?: ""
+            val idEmpleado = prefs.getInt("id_empleado", 0)
+            val correoGuardado = prefs.getString("correo", "") ?: ""
+
+            val esRepartidor = tipoUsuario.equals("repartidor", ignoreCase = true) ||
+                    rol.equals("repartidor", ignoreCase = true) ||
+                    tipoUsuario.equals("empleado", ignoreCase = true) ||
+                    rol.equals("empleado", ignoreCase = true) ||
+                    idEmpleado > 0 ||
+                    correoGuardado.contains("repartidor", ignoreCase = true) ||
+                    correoGuardado.contains("empleado", ignoreCase = true)
+
+            val destino = if (sesionActiva && esRepartidor) {
+                pantalla_repartidor::class.java
+            } else {
+                MainActivity::class.java
+            }
+            startActivity(Intent(this, destino))
             finish()
             return
         }
@@ -110,29 +127,49 @@ class iniciar_sesion_cliente : AppCompatActivity() {
     }
 
     fun loginExitoso(datos: dataLoginResponse) {
-        val mensajeBienvenida = datos.mensaje.ifEmpty { "¡Bienvenido, ${datos.nombre ?: "cliente"}!" }
+        val mensajeBienvenida = datos.mensaje.ifEmpty { "¡Bienvenido, ${datos.nombre ?: "usuario"}!" }
         Toast.makeText(this, mensajeBienvenida, Toast.LENGTH_SHORT).show()
 
-        // Apagar modo invitado al iniciar sesión
         getSharedPreferences("ConfigApp", Context.MODE_PRIVATE)
             .edit()
             .putBoolean("modo_invitado", false)
             .apply()
 
+        val tipoUsuario = datos.tipoUsuario ?: "cliente"
+        val rol = datos.rol ?: ""
+        val idCliente = datos.idCliente ?: 0
+        val idEmpleado = datos.idEmpleado ?: 0
+
         val prefs = getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE)
         prefs.edit().apply {
             putBoolean("sesion_activa", true)
-            putInt("id_cliente", datos.idCliente ?: 0)
+            putInt("id_cliente", idCliente)
+            putInt("id_empleado", idEmpleado)
             putString("nombre", datos.nombre ?: "")
             putString("correo", datos.correo ?: "")
             putString("telefono", datos.telefono ?: "")
-            putString("tipo_usuario", datos.tipoUsuario ?: "cliente")
+            putString("tipo_usuario", tipoUsuario)
+            putString("rol", rol)
             apply()
         }
 
-        // 2. Al iniciar sesión, te lleva directo a MainActivity (activity_main.xml)
+        val correoLogin = (datos.correo ?: etCorreo.text.toString()).trim()
+
+        val esRepartidor = tipoUsuario.equals("repartidor", ignoreCase = true) ||
+                rol.equals("repartidor", ignoreCase = true) ||
+                tipoUsuario.equals("empleado", ignoreCase = true) ||
+                rol.equals("empleado", ignoreCase = true) ||
+                idEmpleado > 0 ||
+                correoLogin.contains("repartidor", ignoreCase = true) ||
+                correoLogin.contains("empleado", ignoreCase = true)
+
         val volverAtras = intent.getBooleanExtra("volver_atras", false)
-        if (volverAtras) {
+        if (esRepartidor) {
+            val intentRepartidor = Intent(this, pantalla_repartidor::class.java)
+            intentRepartidor.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intentRepartidor)
+            finish()
+        } else if (volverAtras) {
             finish()
         } else {
             startActivity(Intent(this, MainActivity::class.java))
