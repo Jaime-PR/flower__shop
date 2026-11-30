@@ -19,7 +19,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.flower__shop.R
 import com.example.flower__shop.red.RetroFitCliente
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,15 +64,10 @@ class pantalla_repartidor : AppCompatActivity() {
         cargarPedidosDesdeApi()
     }
 
-    override fun onResume() {
-        super.onResume()
-        cargarPedidosDesdeApi()
-    }
-
     private fun enlazarVistas() {
         txtNombreRepartidor = findViewById(R.id.txtNombreRepartidor)
         txtContadorPendientes = findViewById(R.id.txtContadorPendientes)
-        txtContadorEntregados = findViewById(R.id.txtContadorEntregados)
+
         btnActualizarEntregas = findViewById(R.id.btnActualizarEntregas)
         rvPedidosRepartidor = findViewById(R.id.rvPedidosRepartidor)
         layoutSinPedidos = findViewById(R.id.layoutSinPedidos)
@@ -85,10 +79,6 @@ class pantalla_repartidor : AppCompatActivity() {
     private fun cargarDatosSesion() {
         val prefs = getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE)
         idEmpleado = prefs.getInt("id_empleado", 0)
-        if (idEmpleado <= 0) {
-            idEmpleado = 1
-        }
-        totalEntregadosHoy = prefs.getInt("entregados_hoy_$idEmpleado", 0)
         val nombreCompleto = prefs.getString("nombre", "")?.trim() ?: ""
 
         val primerNombre = nombreCompleto.split(" ").firstOrNull()?.takeIf { it.isNotEmpty() } ?: "Repartidor"
@@ -157,14 +147,10 @@ class pantalla_repartidor : AppCompatActivity() {
                         }
                     }
 
-                    pendientesTemp.sortBy { it.idPedido }
-
                     withContext(Dispatchers.Main) {
                         listaPedidosActivos.clear()
                         listaPedidosActivos.addAll(pendientesTemp)
-                        if (entregadosCount > totalEntregadosHoy) {
-                            totalEntregadosHoy = entregadosCount
-                        }
+                        totalEntregadosHoy = entregadosCount
                         adaptador.notifyDataSetChanged()
                         actualizarContadores()
                     }
@@ -184,10 +170,10 @@ class pantalla_repartidor : AppCompatActivity() {
     }
 
     private fun confirmarEntregaDialogo(pedido: PedidoItem, posicion: Int) {
-        MaterialAlertDialogBuilder(this)
-            .setTitle("Finalizar entrega")
-            .setMessage("¿Confirmas la entrega del Pedido #${pedido.idPedido}?\n\n• Cliente: ${pedido.nombreCliente}\n• Dirección: ${pedido.direccion}")
-            .setPositiveButton("Entregado") { _, _ ->
+        AlertDialog.Builder(this)
+            .setTitle("Confirmar entrega")
+            .setMessage("¿Confirmas que entregaste el Pedido #${pedido.idPedido} a ${pedido.nombreCliente}?")
+            .setPositiveButton("Sí, entregado") { _, _ ->
                 marcarPedidoEntregadoEnApi(pedido, posicion)
             }
             .setNegativeButton("Cancelar", null)
@@ -212,8 +198,6 @@ class pantalla_repartidor : AppCompatActivity() {
                             adaptador.notifyItemRemoved(posicion)
                         }
                         totalEntregadosHoy++
-                        val prefs = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
-                        prefs.edit().putInt("entregados_hoy_$idEmpleado", totalEntregadosHoy).apply()
                         actualizarContadores()
                         Toast.makeText(this@pantalla_repartidor, "Pedido #${pedido.idPedido} entregado", Toast.LENGTH_SHORT).show()
                     } else {
@@ -232,9 +216,6 @@ class pantalla_repartidor : AppCompatActivity() {
         val pendientes = listaPedidosActivos.size
         txtContadorPendientes.text = pendientes.toString()
         txtContadorEntregados.text = totalEntregadosHoy.toString()
-
-        val prefs = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
-        prefs.edit().putInt("entregados_hoy_$idEmpleado", totalEntregadosHoy).apply()
 
         if (pendientes == 0) {
             rvPedidosRepartidor.visibility = View.GONE
@@ -275,9 +256,7 @@ class pantalla_repartidor : AppCompatActivity() {
 
             holder.btnLlamarCliente.setOnClickListener {
                 if (pedido.telefono.isNotBlank()) {
-                    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${pedido.telefono}"))
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    startActivity(intent)
+                    startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${pedido.telefono}")))
                 } else {
                     Toast.makeText(this@pantalla_repartidor, "Sin teléfono registrado", Toast.LENGTH_SHORT).show()
                 }
