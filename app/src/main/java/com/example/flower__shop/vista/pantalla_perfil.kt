@@ -53,8 +53,22 @@ class pantalla_perfil : AppCompatActivity() {
 
         presentador = clsPerfilPresentador(this, idCliente)
 
-        val tipoUsuario = prefs.getString("tipo_usuario", "")
-        if (sesionActiva && tipoUsuario == "cliente" && idCliente > 0) {
+        val tipoUsuario = prefs.getString("tipo_usuario", "") ?: ""
+        val esCliente = tipoUsuario.equals("cliente", ignoreCase = true)
+
+        if (sesionActiva && esCliente && idCliente > 0) {
+            val nombreLocal = prefs.getString("nombre", "") ?: ""
+            val correoLocal = prefs.getString("correo", "") ?: ""
+            val telefonoLocal = prefs.getString("telefono", "") ?: ""
+
+            if (nombreLocal.isNotBlank() || correoLocal.isNotBlank()) {
+                mostrarPerfil(
+                    nombreCompleto = nombreLocal.ifEmpty { "Cliente" },
+                    correo = correoLocal,
+                    telefono = telefonoLocal.ifEmpty { "Sin teléfono registrado" }
+                )
+            }
+
             presentador.iniciar()
         } else {
             mostrarModoInvitado()
@@ -65,9 +79,10 @@ class pantalla_perfil : AppCompatActivity() {
         btnCerrarSesion.setOnClickListener {
             val prefs = getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE)
             val sesionActiva = prefs.getBoolean("sesion_activa", false)
-            val tipoUsuario = prefs.getString("tipo_usuario", "")
+            val tipoUsuario = prefs.getString("tipo_usuario", "") ?: ""
+            val esCliente = tipoUsuario.equals("cliente", ignoreCase = true)
 
-            if (sesionActiva && tipoUsuario == "cliente") {
+            if (sesionActiva && esCliente) {
                 cerrarSesion()
             } else {
                 val intentLogin = Intent(this, iniciar_sesion_cliente::class.java)

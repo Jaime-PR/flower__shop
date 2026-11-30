@@ -54,6 +54,9 @@
             android:name=".vista.pantalla_envio"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".vista.pantalla_repartidor"
+            android:exported="false" />
     </application>
 
 </manifest>

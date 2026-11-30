@@ -1,5 +1,6 @@
 package com.example.flower__shop.vista
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.LinearLayout
@@ -34,25 +35,50 @@ class pantalla_perfil_empleado : AppCompatActivity() {
         navPedidos = findViewById(R.id.navPedidos)
         navPerfil = findViewById(R.id.navPerfil)
 
-        val prefs = getSharedPreferences("sesion_usuario", MODE_PRIVATE)
-        val idEmpleado = intent.getIntExtra("id_empleado", prefs.getInt("id_empleado", 1))
+        val prefs = getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE)
+        val idEmpleado = intent.getIntExtra("id_empleado", prefs.getInt("id_empleado", 0))
 
-        presentador = clsPerfilEmpleadoPresentador(this, idEmpleado)
-        presentador.iniciar()
+        val nombreLocal = prefs.getString("nombre", "") ?: ""
+        val correoLocal = prefs.getString("correo", "") ?: ""
+        val telefonoLocal = prefs.getString("telefono", "") ?: ""
+
+        if (nombreLocal.isNotBlank() || correoLocal.isNotBlank()) {
+            mostrarPerfil(
+                nombreCompleto = nombreLocal.ifEmpty { "Repartidor" },
+                correo = correoLocal,
+                telefono = telefonoLocal.ifEmpty { "Sin teléfono registrado" }
+            )
+        }
+
+        if (idEmpleado > 0) {
+            presentador = clsPerfilEmpleadoPresentador(this, idEmpleado)
+            presentador.iniciar()
+        }
 
         configurarEventos()
     }
 
     private fun configurarEventos() {
         btnCerrarSesion.setOnClickListener {
-            val prefs = getSharedPreferences("sesion_usuario", MODE_PRIVATE)
-            prefs.edit().clear().apply()
+            getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE).edit().clear().apply()
+            getSharedPreferences("ConfigApp", Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("modo_invitado", false)
+                .apply()
+
             Toast.makeText(this, "Sesión cerrada", Toast.LENGTH_SHORT).show()
+
+            val intentLogin = Intent(this, iniciar_sesion_cliente::class.java)
+            intentLogin.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intentLogin)
             finish()
         }
 
         navPedidos.setOnClickListener {
-            //pantalla_pedidos
+            val intentPedidos = Intent(this, pantalla_repartidor::class.java)
+            intentPedidos.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            startActivity(intentPedidos)
+            finish()
         }
     }
 
