@@ -37,7 +37,6 @@ class pantalla_repartidor : AppCompatActivity() {
     private lateinit var layoutSinPedidos: LinearLayout
 
     private lateinit var navInicio: LinearLayout
-    private lateinit var navHistorial: LinearLayout
     private lateinit var navPerfil: LinearLayout
 
     private lateinit var adaptador: PedidoAdapter
@@ -74,7 +73,6 @@ class pantalla_repartidor : AppCompatActivity() {
         layoutSinPedidos = findViewById(R.id.layoutSinPedidos)
 
         navInicio = findViewById(R.id.navInicio)
-        navHistorial = findViewById(R.id.navHistorial)
         navPerfil = findViewById(R.id.navPerfil)
     }
 
@@ -103,10 +101,6 @@ class pantalla_repartidor : AppCompatActivity() {
 
         navInicio.setOnClickListener {
             cargarPedidosDesdeApi()
-        }
-
-        navHistorial.setOnClickListener {
-            Toast.makeText(this, "Historial de entregas", Toast.LENGTH_SHORT).show()
         }
 
         navPerfil.setOnClickListener {
