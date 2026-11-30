@@ -64,6 +64,11 @@ class pantalla_repartidor : AppCompatActivity() {
         cargarPedidosDesdeApi()
     }
 
+    override fun onResume() {
+        super.onResume()
+        cargarPedidosDesdeApi()
+    }
+
     private fun enlazarVistas() {
         txtNombreRepartidor = findViewById(R.id.txtNombreRepartidor)
         txtContadorPendientes = findViewById(R.id.txtContadorPendientes)
@@ -79,6 +84,10 @@ class pantalla_repartidor : AppCompatActivity() {
     private fun cargarDatosSesion() {
         val prefs = getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE)
         idEmpleado = prefs.getInt("id_empleado", 0)
+        if (idEmpleado <= 0) {
+            idEmpleado = 1
+        }
+        totalEntregadosHoy = prefs.getInt("entregados_hoy_$idEmpleado", 0)
         val nombreCompleto = prefs.getString("nombre", "")?.trim() ?: ""
 
         val primerNombre = nombreCompleto.split(" ").firstOrNull()?.takeIf { it.isNotEmpty() } ?: "Repartidor"
@@ -147,10 +156,14 @@ class pantalla_repartidor : AppCompatActivity() {
                         }
                     }
 
+                    pendientesTemp.sortBy { it.idPedido }
+
                     withContext(Dispatchers.Main) {
                         listaPedidosActivos.clear()
                         listaPedidosActivos.addAll(pendientesTemp)
-                        totalEntregadosHoy = entregadosCount
+                        if (entregadosCount > totalEntregadosHoy) {
+                            totalEntregadosHoy = entregadosCount
+                        }
                         adaptador.notifyDataSetChanged()
                         actualizarContadores()
                     }
@@ -171,9 +184,9 @@ class pantalla_repartidor : AppCompatActivity() {
 
     private fun confirmarEntregaDialogo(pedido: PedidoItem, posicion: Int) {
         AlertDialog.Builder(this)
-            .setTitle("Confirmar entrega")
-            .setMessage("¿Confirmas que entregaste el Pedido #${pedido.idPedido} a ${pedido.nombreCliente}?")
-            .setPositiveButton("Sí, entregado") { _, _ ->
+            .setTitle("Finalizar entrega")
+            .setMessage("¿Quieres confimar la entregar?")
+            .setPositiveButton("Confirmar") { _, _ ->
                 marcarPedidoEntregadoEnApi(pedido, posicion)
             }
             .setNegativeButton("Cancelar", null)
@@ -198,6 +211,8 @@ class pantalla_repartidor : AppCompatActivity() {
                             adaptador.notifyItemRemoved(posicion)
                         }
                         totalEntregadosHoy++
+                        val prefs = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
+                        prefs.edit().putInt("entregados_hoy_$idEmpleado", totalEntregadosHoy).apply()
                         actualizarContadores()
                         Toast.makeText(this@pantalla_repartidor, "Pedido #${pedido.idPedido} entregado", Toast.LENGTH_SHORT).show()
                     } else {
@@ -216,6 +231,9 @@ class pantalla_repartidor : AppCompatActivity() {
         val pendientes = listaPedidosActivos.size
         txtContadorPendientes.text = pendientes.toString()
         txtContadorEntregados.text = totalEntregadosHoy.toString()
+
+        val prefs = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
+        prefs.edit().putInt("entregados_hoy_$idEmpleado", totalEntregadosHoy).apply()
 
         if (pendientes == 0) {
             rvPedidosRepartidor.visibility = View.GONE
@@ -256,7 +274,9 @@ class pantalla_repartidor : AppCompatActivity() {
 
             holder.btnLlamarCliente.setOnClickListener {
                 if (pedido.telefono.isNotBlank()) {
-                    startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${pedido.telefono}")))
+                    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${pedido.telefono}"))
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    startActivity(intent)
                 } else {
                     Toast.makeText(this@pantalla_repartidor, "Sin teléfono registrado", Toast.LENGTH_SHORT).show()
                 }

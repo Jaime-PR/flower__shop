@@ -60,7 +60,16 @@ class pantalla_perfil_empleado : AppCompatActivity() {
 
     private fun configurarEventos() {
         btnCerrarSesion.setOnClickListener {
-            getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE).edit().clear().apply()
+            val prefs = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
+            val idEmp = prefs.getInt("id_empleado", 0)
+            val entregadosPrevios = prefs.getInt("entregados_hoy_$idEmp", 0)
+
+            prefs.edit().apply {
+                clear()
+                putInt("entregados_hoy_$idEmp", entregadosPrevios)
+                apply()
+            }
+
             getSharedPreferences("ConfigApp", Context.MODE_PRIVATE)
                 .edit()
                 .putBoolean("modo_invitado", false)
