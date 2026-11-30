@@ -67,7 +67,7 @@ class pantalla_repartidor : AppCompatActivity() {
     private fun enlazarVistas() {
         txtNombreRepartidor = findViewById(R.id.txtNombreRepartidor)
         txtContadorPendientes = findViewById(R.id.txtContadorPendientes)
-        txtContadorEntregados = findViewById(R.id.txtContadorEntregados)
+
         btnActualizarEntregas = findViewById(R.id.btnActualizarEntregas)
         rvPedidosRepartidor = findViewById(R.id.rvPedidosRepartidor)
         layoutSinPedidos = findViewById(R.id.layoutSinPedidos)
