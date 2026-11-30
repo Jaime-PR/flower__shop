@@ -50,12 +50,25 @@ class pantalla_perfil : AppCompatActivity() {
         val prefs = getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE)
         val sesionActiva = prefs.getBoolean("sesion_activa", false)
         val idCliente = intent.getIntExtra("id_cliente", prefs.getInt("id_cliente", 0))
-        val correoCliente = intent.getStringExtra("correo") ?: prefs.getString("correo", "") ?: ""
 
-        presentador = clsPerfilPresentador(this, idCliente, correoCliente)
+        presentador = clsPerfilPresentador(this, idCliente)
 
-        val tipoUsuario = prefs.getString("tipo_usuario", "")
-        if (sesionActiva && tipoUsuario == "cliente" && idCliente > 0 && correoCliente.isNotBlank()) {
+        val tipoUsuario = prefs.getString("tipo_usuario", "") ?: ""
+        val esCliente = tipoUsuario.equals("cliente", ignoreCase = true)
+
+        if (sesionActiva && esCliente && idCliente > 0) {
+            val nombreLocal = prefs.getString("nombre", "") ?: ""
+            val correoLocal = prefs.getString("correo", "") ?: ""
+            val telefonoLocal = prefs.getString("telefono", "") ?: ""
+
+            if (nombreLocal.isNotBlank() || correoLocal.isNotBlank()) {
+                mostrarPerfil(
+                    nombreCompleto = nombreLocal.ifEmpty { "Cliente" },
+                    correo = correoLocal,
+                    telefono = telefonoLocal.ifEmpty { "Sin teléfono registrado" }
+                )
+            }
+
             presentador.iniciar()
         } else {
             mostrarModoInvitado()
@@ -66,9 +79,10 @@ class pantalla_perfil : AppCompatActivity() {
         btnCerrarSesion.setOnClickListener {
             val prefs = getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE)
             val sesionActiva = prefs.getBoolean("sesion_activa", false)
-            val tipoUsuario = prefs.getString("tipo_usuario", "")
+            val tipoUsuario = prefs.getString("tipo_usuario", "") ?: ""
+            val esCliente = tipoUsuario.equals("cliente", ignoreCase = true)
 
-            if (sesionActiva && tipoUsuario == "cliente") {
+            if (sesionActiva && esCliente) {
                 cerrarSesion()
             } else {
                 val intentLogin = Intent(this, iniciar_sesion_cliente::class.java)
@@ -105,12 +119,12 @@ class pantalla_perfil : AppCompatActivity() {
         getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE).edit().clear().apply()
         getSharedPreferences("sesion_cliente", Context.MODE_PRIVATE).edit().clear().apply()
 
-        getSharedPreferences("ConfigApp", Context.MODE_PRIVATE).edit()
-              .putBoolean("modo_invitado", true)
+        getSharedPreferences("ConfigApp", Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean("modo_invitado", true)
             .apply()
 
         intent.removeExtra("id_cliente")
-        intent.removeExtra("correo")
 
         mostrarModoInvitado()
         Toast.makeText(this, "Sesión cerrada", Toast.LENGTH_SHORT).show()

@@ -34,12 +34,12 @@ class clsPerfilPresentador(
                             respuesta.nombre?.takeIf { it.isNotBlank() },
                             respuesta.apellidoPaterno?.takeIf { it.isNotBlank() },
                             respuesta.apellidoMaterno?.takeIf { it.isNotBlank() }
-                        ).joinToString(" ")
+                        ).joinToString(" ").trim()
 
                         vista.mostrarPerfil(
-                            nombreCompleto = nombreCompleto,
+                            nombreCompleto = if (nombreCompleto.isNotBlank()) nombreCompleto else (respuesta.correo ?: "Cliente"),
                             correo = respuesta.correo ?: "",
-                            telefono = respuesta.telefono ?: "Sin teléfono registrado"
+                            telefono = respuesta.telefono?.takeIf { it.isNotBlank() } ?: "Sin teléfono registrado"
                         )
                     } else {
                         vista.mostrarError(respuesta?.mensaje ?: "No se pudo cargar el perfil")

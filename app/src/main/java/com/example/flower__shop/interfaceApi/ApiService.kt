@@ -20,6 +20,8 @@ import com.example.flower__shop.modelo.dataRegistroResponse
 import com.example.flower__shop.modelo.dataResumenCarritoResponse
 import com.example.flower__shop.modelo.dataTipoFlor
 import com.example.flower__shop.modelo.dataVaciarCarritoRequest
+import okhttp3.RequestBody
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
@@ -28,14 +30,20 @@ import retrofit2.http.Query
 
 interface ApiService {
 
-    //login y registros
+    // Login y registros
     @POST("login.php")
     suspend fun login(@Body request: dataLoginRequest): Response<dataLoginResponse>
+
+    @POST("login_empleado.php")
+    suspend fun loginEmpleado(@Body request: dataLoginRequest): Response<dataLoginResponse>
+
+    @POST("login_repartidor.php")
+    suspend fun loginRepartidor(@Body request: dataLoginRequest): Response<dataLoginResponse>
 
     @POST("registro.php")
     suspend fun registrarCliente(@Body request: dataRegistroRequest): Response<dataRegistroResponse>
 
-    //Catalogo
+    // Catálogo
     @GET("obtener_categorias_populares.php")
     suspend fun obtenerCategoriasPopulares(): List<dataCategoriaPopular>
 
@@ -61,12 +69,16 @@ interface ApiService {
     @GET("detalle_producto.php")
     suspend fun obtenerDetalleProducto(@Query("id_producto") idProducto: Int): Response<dataDetalleProductoResponse>
 
-    @POST("perfil_cliente.php")
-    suspend fun perfil_cliente(@Body request: dataPerfilRequest): Response<dataPerfilResponse>
+    @GET("perfil_cliente.php")
+    suspend fun perfil_cliente(
+        @Query("id") idCliente: Int,
+        @Query("id_cliente") idClienteAlt: Int = idCliente
+    ): Response<dataPerfilResponse>
 
-    @POST("perfil_empleado.php")
-    suspend fun perfil_empleado(@Body request: dataPerfilEmpleadoRequest): Response<dataPerfilEmpleadoResponse>
-    //Carrito
+    @GET("perfil_empleado.php")
+    suspend fun perfil_empleado(@Query("id") idEmpleado: Int): Response<dataPerfilEmpleadoResponse>
+
+    // Carrito
     @POST("agregar_al_carrito.php")
     suspend fun agregarAlCarrito(@Body request: dataAgregarCarritoRequest): Response<dataAgregarCarritoResponse>
 
@@ -81,6 +93,13 @@ interface ApiService {
 
     @POST("vaciar_carrito.php")
     suspend fun vaciarCarrito(@Body request: dataVaciarCarritoRequest): Response<dataAccionCarritoResponse>
+
+    // Repartidor
+    @GET("obtener_pedidos_repartidor.php")
+    suspend fun obtenerPedidosRepartidor(@Query("id_empleado") idEmpleado: Int): Response<ResponseBody>
+
+    @POST("actualizar_estado_pedido.php")
+    suspend fun actualizarEstadoPedido(@Body body: RequestBody): Response<ResponseBody>
 
     //Envio
     @POST("registrar_envio.php")
