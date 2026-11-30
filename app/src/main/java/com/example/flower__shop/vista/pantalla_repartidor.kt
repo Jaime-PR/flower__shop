@@ -19,6 +19,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.flower__shop.R
 import com.example.flower__shop.red.RetroFitCliente
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -183,10 +184,10 @@ class pantalla_repartidor : AppCompatActivity() {
     }
 
     private fun confirmarEntregaDialogo(pedido: PedidoItem, posicion: Int) {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("Finalizar entrega")
-            .setMessage("¿Quieres confimar la entregar?")
-            .setPositiveButton("Confirmar") { _, _ ->
+            .setMessage("¿Confirmas la entrega del Pedido #${pedido.idPedido}?\n\n• Cliente: ${pedido.nombreCliente}\n• Dirección: ${pedido.direccion}")
+            .setPositiveButton("Entregado") { _, _ ->
                 marcarPedidoEntregadoEnApi(pedido, posicion)
             }
             .setNegativeButton("Cancelar", null)
