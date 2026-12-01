@@ -41,13 +41,9 @@ class pantalla_explorar : AppCompatActivity() {
     private lateinit var motivoAdapter: MotivoAdapter
     private lateinit var productoAdapter: ProductoCatalogoAdapter
 
-    private var idClienteActual: Int = 0
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_pantalla_explorar)
-
-        idClienteActual = obtenerIdCliente()
 
         etBuscar = findViewById(R.id.etBuscar)
         tvFiltros = findViewById(R.id.tvFiltros)
@@ -60,22 +56,19 @@ class pantalla_explorar : AppCompatActivity() {
         navCarrito = findViewById(R.id.navCarrito)
         navPerfil = findViewById(R.id.navPerfil)
 
-        presentador = clsExplorarPresentador(this, idClienteActual)
+        presentador = clsExplorarPresentador(this, obtenerIdCliente())
 
         configurarRecyclerViews()
         configurarEventos()
 
-        presentador.iniciar()
+        val idMotivoInicial = intent.getIntExtra("id_motivo", 0)
+        val enfocarBuscador = intent.getBooleanExtra("enfocar_buscador", false)
+        presentador.iniciar(idMotivoInicial, enfocarBuscador)
     }
 
     override fun onResume() {
         super.onResume()
-        val nuevoId = obtenerIdCliente()
-        if (nuevoId != idClienteActual) {
-            idClienteActual = nuevoId
-            presentador = clsExplorarPresentador(this, idClienteActual)
-            presentador.iniciar()
-        }
+        presentador.verificarSesionCliente(obtenerIdCliente())
     }
 
     private fun obtenerIdCliente(): Int {
@@ -142,8 +135,7 @@ class pantalla_explorar : AppCompatActivity() {
         }
 
         navCarrito.setOnClickListener {
-            val intent = Intent(this, pantalla_carrito::class.java)
-            startActivity(intent)
+            startActivity(Intent(this, pantalla_carrito::class.java))
         }
 
         navPerfil.setOnClickListener {
@@ -162,17 +154,17 @@ class pantalla_explorar : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("Filtrar por precio")
             .setItems(opciones) { _, which ->
-                when (which) {
-                    0 -> presentador.aplicarFiltros(null, 350.0)
-                    1 -> presentador.aplicarFiltros(350.0, 500.0)
-                    2 -> presentador.aplicarFiltros(500.0, null)
-                    3 -> {
-                        etBuscar.text.clear()
-                        presentador.limpiarFiltros()
-                    }
-                }
+                presentador.seleccionarOpcionFiltroPrecio(which)
             }
             .show()
+    }
+
+    fun enfocarBuscador() {
+        etBuscar.requestFocus()
+    }
+
+    fun limpiarTextoBuscador() {
+        etBuscar.text.clear()
     }
 
     fun mostrarTiposFlor(tipos: List<dataTipoFlor>) {

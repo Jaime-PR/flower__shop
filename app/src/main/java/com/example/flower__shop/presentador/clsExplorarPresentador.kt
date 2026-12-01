@@ -10,7 +10,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class clsExplorarPresentador(private val vista: pantalla_explorar, private val idCliente: Int = 0) {
+class clsExplorarPresentador(
+    private val vista: pantalla_explorar,
+    private var idCliente: Int = 0
+) {
 
     private val modeloExplorar = clsExplorarModelo()
     private val modeloCarrito = clsCarritoModelo()
@@ -25,10 +28,25 @@ class clsExplorarPresentador(private val vista: pantalla_explorar, private val i
     private var precioMin: Double? = null
     private var precioMax: Double? = null
 
-    fun iniciar() {
+    fun iniciar(idMotivoInicial: Int = 0, enfocarBuscador: Boolean = false) {
+        if (idMotivoInicial > 0) {
+            idMotivo = idMotivoInicial
+        }
+
         cargarTiposFlor()
         cargarMotivos()
         cargarProductos()
+
+        if (enfocarBuscador) {
+            vista.enfocarBuscador()
+        }
+    }
+
+    fun verificarSesionCliente(nuevoIdCliente: Int) {
+        if (nuevoIdCliente != idCliente) {
+            idCliente = nuevoIdCliente
+            cargarProductos()
+        }
     }
 
     fun cargarTiposFlor() {
@@ -73,6 +91,18 @@ class clsExplorarPresentador(private val vista: pantalla_explorar, private val i
         val limpio = texto.trim()
         buscar = if (limpio.isEmpty()) null else limpio
         cargarProductos()
+    }
+
+    fun seleccionarOpcionFiltroPrecio(indiceOpcion: Int) {
+        when (indiceOpcion) {
+            0 -> aplicarFiltros(null, 350.0)
+            1 -> aplicarFiltros(350.0, 500.0)
+            2 -> aplicarFiltros(500.0, null)
+            3 -> {
+                vista.limpiarTextoBuscador()
+                limpiarFiltros()
+            }
+        }
     }
 
     fun aplicarFiltros(minimo: Double?, maximo: Double?) {
@@ -136,8 +166,8 @@ class clsExplorarPresentador(private val vista: pantalla_explorar, private val i
             }
         }
     }
+
     fun verDetalleProducto(producto: dataProductoItem) {
         vista.abrirDetalleProducto(producto.idProducto, idCliente)
     }
-
 }
