@@ -58,7 +58,7 @@ class clsRegistroPresentador(
 
         scope.launch {
             try {
-                val response = modelo.registrarCliente(
+                val resultado = modelo.registrarCliente(
                     nombre = nombre,
                     apellidoPaterno = apellidoPaterno,
                     apellidoMaterno = apellidoMaterno,
@@ -67,20 +67,11 @@ class clsRegistroPresentador(
                     password = password
                 )
 
-                if (response.isSuccessful && response.body() != null) {
-                    val datos = response.body()!!
-                    if (datos.exito) {
-                        vista?.registroExitoso(datos)
-                    } else {
-                        vista?.mostrarError(
-                            datos.mensaje.ifEmpty { "No se pudo crear la cuenta." }
-                        )
-                    }
-                } else {
-                    vista?.mostrarError("Error en el servidor (${response.code()}).")
+                resultado.onSuccess { datos ->
+                    vista?.registroExitoso(datos)
+                }.onFailure { error ->
+                    vista?.mostrarError(error.message ?: "No se pudo crear la cuenta.")
                 }
-            } catch (e: Exception) {
-                vista?.mostrarError("Error de conexión: verifica tu internet.")
             } finally {
                 vista?.mostrarCargando(false)
             }
@@ -90,5 +81,9 @@ class clsRegistroPresentador(
     fun onDestroy() {
         job.cancel()
         vista = null
+    }
+
+    fun destruir() {
+        onDestroy()
     }
 }
