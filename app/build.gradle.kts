@@ -21,9 +21,9 @@ android {
 
     buildTypes {
         release {
-            optimization {
-                enable = false
-            }
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     compileOptions {
@@ -54,4 +54,7 @@ dependencies {
 
     //Para imágenes
     implementation("com.github.bumptech.glide:glide:4.16.0")
+
+    //Para las reglas de ofuscado R8
+    implementation("com.squareup.retrofit2:converter-gson:2.11.0")
 }
