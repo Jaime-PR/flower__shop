@@ -8,7 +8,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class clsDetalleProductoPresentador(
+class
+clsDetalleProductoPresentador(
     private val vista: pantalla_detalle_producto,
     private val idProducto: Int,
     private var idCliente: Int = 0
@@ -48,6 +49,11 @@ class clsDetalleProductoPresentador(
     }
 
     fun agregarProductoAlCarrito(cantidad: Int = 1) {
+        if (idCliente <= 0) {
+            vista.mostrarError("Inicia sesión")
+            return
+        }
+
         CoroutineScope(Dispatchers.Main).launch {
             try {
                 val respuesta = modeloCarrito.agregarAlCarrito(idCliente, idProducto, cantidad)

@@ -65,6 +65,11 @@ class clsInicioPresentador(
     }
 
     fun agregarProductoAlCarrito(producto: dataProductoItem, cantidad: Int = 1) {
+        if (idCliente <= 0) {
+            vista.mostrarError("Inicia sesión")
+            return
+        }
+
         if (!producto.disponible) {
             vista.mostrarError("Producto sin disponibilidad")
             return
@@ -87,4 +92,5 @@ class clsInicioPresentador(
             }
         }
     }
+
 }
