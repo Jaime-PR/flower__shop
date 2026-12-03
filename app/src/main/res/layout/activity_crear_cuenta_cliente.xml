@@ -325,7 +325,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_marginTop="4dp"
-                android:text="La contraseña debe tener:\n• Mínimo 8 caracteres\n• 1 letra mayúscula\n• 1 número\n• 1 carácter especial"
+                android:text="La contraseña debe tener:\n• Mínimo 8 caracteres\n• 1 letra minúscula\n• 1 letra mayúscula\n• 1 número\n• 1 carácter especial"
                 android:textColor="#7D6C73"
                 android:textSize="11sp" />
 
