@@ -33,9 +33,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navCarrito: LinearLayout
     private lateinit var navPerfil: LinearLayout
 
+    private var idClienteActual: Int = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        idClienteActual = obtenerIdCliente()
 
         btnBuscar = findViewById(R.id.btnBuscar)
         btnCarrito = findViewById(R.id.btnCarrito)
@@ -47,7 +51,7 @@ class MainActivity : AppCompatActivity() {
         navCarrito = findViewById(R.id.navCarrito)
         navPerfil = findViewById(R.id.navPerfil)
 
-        presentador = clsInicioPresentador(this)
+        presentador = clsInicioPresentador(this, idClienteActual)
 
         configurarRecyclerViews()
         configurarEventos()
@@ -55,12 +59,35 @@ class MainActivity : AppCompatActivity() {
         presentador.iniciar()
     }
 
+    override fun onResume() {
+        super.onResume()
+        val nuevoId = obtenerIdCliente()
+        if (nuevoId != idClienteActual) {
+            idClienteActual = nuevoId
+            presentador = clsInicioPresentador(this, idClienteActual)
+        }
+    }
+
+    private fun obtenerIdCliente(): Int {
+        val prefs = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
+        val sesionActiva = prefs.getBoolean("sesion_activa", false)
+        val tipoUsuario = prefs.getString("tipo_usuario", "")
+
+        if (sesionActiva && tipoUsuario == "cliente") {
+            val idPrefs = prefs.getInt("id_cliente", 0)
+            if (idPrefs > 0) return idPrefs
+        }
+        return 0
+    }
+
     private fun configurarRecyclerViews() {
         ocasionAdapter = OcasionAdapter(
             activity = this,
             listaOcasiones = emptyList(),
             onOcasionClick = { ocasion ->
-                presentador.seleccionarOcasion(ocasion)
+                val intent = Intent(this, pantalla_explorar::class.java)
+                intent.putExtra("id_motivo", ocasion.idMotivo)
+                startActivity(intent)
             }
         )
 
@@ -71,12 +98,13 @@ class MainActivity : AppCompatActivity() {
             activity = this,
             listaProductos = emptyList(),
             onProductoClick = { producto ->
-                val idCliente = obtenerIdCliente()
-                presentador.verDetalleProducto(producto, idCliente)
+                val intent = Intent(this, pantalla_detalle_producto::class.java)
+                intent.putExtra("id_producto", producto.idProducto)
+                intent.putExtra("id_cliente", idClienteActual)
+                startActivity(intent)
             },
             onAgregarCarritoClick = { producto ->
-                val idCliente = obtenerIdCliente()
-                presentador.agregarProductoAlCarrito(producto, idCliente)
+                presentador.agregarProductoAlCarrito(producto, 1)
             }
         )
 
@@ -127,11 +155,13 @@ class MainActivity : AppCompatActivity() {
 
     private fun configurarEventos() {
         btnBuscar.setOnClickListener {
-            presentador.abrirExplorar()
+            val intent = Intent(this, pantalla_explorar::class.java)
+            intent.putExtra("enfocar_buscador", true)
+            startActivity(intent)
         }
 
         btnCarrito.setOnClickListener {
-            presentador.abrirCarrito()
+            startActivity(Intent(this, pantalla_carrito::class.java))
         }
 
         navExplorar.setOnClickListener {

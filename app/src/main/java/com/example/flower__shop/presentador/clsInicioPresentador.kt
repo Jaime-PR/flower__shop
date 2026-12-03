@@ -9,7 +9,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class clsInicioPresentador(private val vista: MainActivity) {
+class clsInicioPresentador(
+    private val vista: MainActivity,
+    private val idCliente: Int = 0
+) {
 
     private val modeloInicio = clsInicioModelo()
     private val modeloCarrito = clsCarritoModelo()
@@ -61,7 +64,12 @@ class clsInicioPresentador(private val vista: MainActivity) {
         }
     }
 
-    fun agregarProductoAlCarrito(producto: dataProductoItem, idCliente: Int, cantidad: Int = 1) {
+    fun agregarProductoAlCarrito(producto: dataProductoItem, cantidad: Int = 1) {
+        if (idCliente <= 0) {
+            vista.mostrarError("Inicia sesión para agregar productos al carrito")
+            return
+        }
+
         if (!producto.disponible) {
             vista.mostrarError("Producto sin disponibilidad")
             return
