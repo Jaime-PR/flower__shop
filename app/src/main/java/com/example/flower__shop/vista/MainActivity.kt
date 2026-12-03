@@ -65,51 +65,8 @@ class MainActivity : AppCompatActivity() {
         if (nuevoId != idClienteActual) {
             idClienteActual = nuevoId
             presentador = clsInicioPresentador(this, idClienteActual)
+            presentador.iniciar()
         }
-    }
-
-    private fun obtenerIdCliente(): Int {
-        val prefs = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
-        val sesionActiva = prefs.getBoolean("sesion_activa", false)
-        val tipoUsuario = prefs.getString("tipo_usuario", "")
-
-        if (sesionActiva && tipoUsuario == "cliente") {
-            val idPrefs = prefs.getInt("id_cliente", 0)
-            if (idPrefs > 0) return idPrefs
-        }
-        return 0
-    }
-
-    private fun configurarRecyclerViews() {
-        ocasionAdapter = OcasionAdapter(
-            activity = this,
-            listaOcasiones = emptyList(),
-            onOcasionClick = { ocasion ->
-                val intent = Intent(this, pantalla_explorar::class.java)
-                intent.putExtra("id_motivo", ocasion.idMotivo)
-                startActivity(intent)
-            }
-        )
-
-        rvOcasiones.layoutManager = GridLayoutManager(this, 2)
-        rvOcasiones.adapter = ocasionAdapter
-
-        productoDestacadoAdapter = ProductoDestacadoAdapter(
-            activity = this,
-            listaProductos = emptyList(),
-            onProductoClick = { producto ->
-                val intent = Intent(this, pantalla_detalle_producto::class.java)
-                intent.putExtra("id_producto", producto.idProducto)
-                intent.putExtra("id_cliente", idClienteActual)
-                startActivity(intent)
-            },
-            onAgregarCarritoClick = { producto ->
-                presentador.agregarProductoAlCarrito(producto, 1)
-            }
-        )
-
-        rvProductosDestacados.layoutManager = LinearLayoutManager(this)
-        rvProductosDestacados.adapter = productoDestacadoAdapter
     }
 
     private fun obtenerIdCliente(): Int {
@@ -125,6 +82,33 @@ class MainActivity : AppCompatActivity() {
             if (idPrefs > 0) return idPrefs
         }
         return 0
+    }
+
+    private fun configurarRecyclerViews() {
+        ocasionAdapter = OcasionAdapter(
+            activity = this,
+            listaOcasiones = emptyList(),
+            onOcasionClick = { ocasion ->
+                presentador.seleccionarOcasion(ocasion)
+            }
+        )
+
+        rvOcasiones.layoutManager = GridLayoutManager(this, 2)
+        rvOcasiones.adapter = ocasionAdapter
+
+        productoDestacadoAdapter = ProductoDestacadoAdapter(
+            activity = this,
+            listaProductos = emptyList(),
+            onProductoClick = { producto ->
+                presentador.verDetalleProducto(producto, idClienteActual)
+            },
+            onAgregarCarritoClick = { producto ->
+                presentador.agregarProductoAlCarrito(producto, 1)
+            }
+        )
+
+        rvProductosDestacados.layoutManager = LinearLayoutManager(this)
+        rvProductosDestacados.adapter = productoDestacadoAdapter
     }
 
     fun irAIniciarSesion() {
@@ -155,13 +139,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun configurarEventos() {
         btnBuscar.setOnClickListener {
-            val intent = Intent(this, pantalla_explorar::class.java)
-            intent.putExtra("enfocar_buscador", true)
-            startActivity(intent)
+            presentador.abrirExplorar()
         }
 
         btnCarrito.setOnClickListener {
-            startActivity(Intent(this, pantalla_carrito::class.java))
+            presentador.abrirCarrito()
         }
 
         navExplorar.setOnClickListener {
