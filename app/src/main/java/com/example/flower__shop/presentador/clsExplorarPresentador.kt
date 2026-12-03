@@ -25,7 +25,10 @@ class clsExplorarPresentador(private val vista: pantalla_explorar, private val i
     private var precioMin: Double? = null
     private var precioMax: Double? = null
 
-    fun iniciar() {
+    fun iniciar(idMotivoInicial: Int? = null) {
+        if (idMotivoInicial != null && idMotivoInicial > 0) {
+            idMotivo = idMotivoInicial
+        }
         cargarTiposFlor()
         cargarMotivos()
         cargarProductos()
@@ -109,11 +112,6 @@ class clsExplorarPresentador(private val vista: pantalla_explorar, private val i
     }
 
     fun agregarProductoAlCarrito(producto: dataProductoItem, cantidad: Int = 1) {
-        if (idCliente <= 0) {
-            vista.mostrarError("No se encontró un cliente activo")
-            return
-        }
-
         if (!producto.disponible) {
             vista.mostrarError("Producto sin disponibilidad")
             return

@@ -136,6 +136,7 @@
                     android:layout_height="wrap_content"
                     android:hint="Ej. Sofía"
                     android:inputType="textPersonName|textCapWords"
+                    android:textColor="#2A2125"
                     android:textColorHint="#B59AA6"
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -171,6 +172,7 @@
                     android:hint="Ej. Ramos"
                     android:inputType="textPersonName|textCapWords"
                     android:textColorHint="#B59AA6"
+                    android:textColor="#2A2125"
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -204,6 +206,7 @@
                     android:layout_height="wrap_content"
                     android:hint="Ej. Valdez"
                     android:inputType="textPersonName|textCapWords"
+                    android:textColor="#2A2125"
                     android:textColorHint="#B59AA6"
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -238,6 +241,7 @@
                     android:layout_height="wrap_content"
                     android:hint="correo@ejemplo.com"
                     android:inputType="textEmailAddress"
+                    android:textColor="#2A2125"
                     android:textColorHint="#B59AA6"
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -273,6 +277,7 @@
                     android:hint="7710000000"
                     android:inputType="phone"
                     android:maxLength="10"
+                    android:textColor="#2A2125"
                     android:textColorHint="#B59AA6"
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -309,6 +314,7 @@
                     android:layout_height="wrap_content"
                     android:hint="Contraseña"
                     android:inputType="textPassword"
+                    android:textColor="#2A2125"
                     android:textColorHint="#B59AA6"
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>
@@ -345,6 +351,7 @@
                     android:layout_height="wrap_content"
                     android:hint="Repite tu contraseña"
                     android:inputType="textPassword"
+                    android:textColor="#2A2125"
                     android:textColorHint="#B59AA6"
                     android:textSize="14sp" />
             </com.google.android.material.textfield.TextInputLayout>

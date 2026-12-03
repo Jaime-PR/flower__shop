@@ -11,12 +11,16 @@ import kotlinx.coroutines.launch
 class clsDetalleProductoPresentador(
     private val vista: pantalla_detalle_producto,
     private val idProducto: Int,
-    private val idCliente: Int = 0
+    private var idCliente: Int = 0
 ) {
 
     private val modeloDetalle = clsDetalleModelo()
     private val modeloCarrito = clsCarritoModelo()
     private var productoActual: dataDetalleProductoResponse? = null
+
+    fun actualizarCliente(nuevoId: Int) {
+        idCliente = nuevoId
+    }
 
     fun iniciar() {
         cargarDetalleProducto()
@@ -44,11 +48,6 @@ class clsDetalleProductoPresentador(
     }
 
     fun agregarProductoAlCarrito(cantidad: Int = 1) {
-        if (idCliente <= 0) {
-            vista.mostrarError("No se encontró un cliente activo")
-            return
-        }
-
         CoroutineScope(Dispatchers.Main).launch {
             try {
                 val respuesta = modeloCarrito.agregarAlCarrito(idCliente, idProducto, cantidad)

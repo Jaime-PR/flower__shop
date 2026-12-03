@@ -2,6 +2,7 @@ package com.example.flower__shop.vista
 
 import android.content.Intent
 import android.os.Bundle
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +20,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var presentador: clsInicioPresentador
 
+    private lateinit var btnBuscar: ImageButton
+    private lateinit var btnCarrito: ImageButton
+
     private lateinit var rvOcasiones: RecyclerView
     private lateinit var rvProductosDestacados: RecyclerView
 
@@ -32,6 +36,9 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        btnBuscar = findViewById(R.id.btnBuscar)
+        btnCarrito = findViewById(R.id.btnCarrito)
 
         rvOcasiones = findViewById(R.id.rvOcasiones)
         rvProductosDestacados = findViewById(R.id.rvProductosDestacados)
@@ -53,7 +60,7 @@ class MainActivity : AppCompatActivity() {
             activity = this,
             listaOcasiones = emptyList(),
             onOcasionClick = { ocasion ->
-                mostrarMensaje("Ocasión seleccionada: ${ocasion.nombre}")
+                presentador.seleccionarOcasion(ocasion)
             }
         )
 
@@ -64,12 +71,12 @@ class MainActivity : AppCompatActivity() {
             activity = this,
             listaProductos = emptyList(),
             onProductoClick = { producto ->
-                mostrarMensaje("Producto seleccionado: ${producto.nombre}")
+                val idCliente = obtenerIdCliente()
+                presentador.verDetalleProducto(producto, idCliente)
             },
             onAgregarCarritoClick = { producto ->
-                mostrarMensaje(
-                    "Integración del carrito pendiente para ${producto.nombre}"
-                )
+                val idCliente = obtenerIdCliente()
+                presentador.agregarProductoAlCarrito(producto, idCliente)
             }
         )
 
@@ -77,7 +84,56 @@ class MainActivity : AppCompatActivity() {
         rvProductosDestacados.adapter = productoDestacadoAdapter
     }
 
+    private fun obtenerIdCliente(): Int {
+        val prefs = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
+        val prefsApp = getSharedPreferences("ConfigApp", MODE_PRIVATE)
+
+        val sesionActiva = prefs.getBoolean("sesion_activa", false)
+        val esInvitado = prefsApp.getBoolean("modo_invitado", false)
+        val tipoUsuario = prefs.getString("tipo_usuario", "")
+
+        if (sesionActiva && !esInvitado && tipoUsuario == "cliente") {
+            val idPrefs = prefs.getInt("id_cliente", 0)
+            if (idPrefs > 0) return idPrefs
+        }
+        return 0
+    }
+
+    fun irAIniciarSesion() {
+        val intentLogin = Intent(this, iniciar_sesion_cliente::class.java)
+        intentLogin.putExtra("volver_atras", true)
+        startActivity(intentLogin)
+    }
+
+    fun irAExplorar(idMotivo: Int = 0) {
+        val intent = Intent(this, pantalla_explorar::class.java)
+        if (idMotivo > 0) {
+            intent.putExtra("id_motivo", idMotivo)
+        }
+        startActivity(intent)
+    }
+
+    fun irACarrito() {
+        val intent = Intent(this, pantalla_carrito::class.java)
+        startActivity(intent)
+    }
+
+    fun abrirDetalleProducto(idProducto: Int, idCliente: Int) {
+        val intent = Intent(this, pantalla_detalle_producto::class.java)
+        intent.putExtra("id_producto", idProducto)
+        intent.putExtra("id_cliente", idCliente)
+        startActivity(intent)
+    }
+
     private fun configurarEventos() {
+        btnBuscar.setOnClickListener {
+            presentador.abrirExplorar()
+        }
+
+        btnCarrito.setOnClickListener {
+            presentador.abrirCarrito()
+        }
+
         navExplorar.setOnClickListener {
             startActivity(Intent(this, pantalla_explorar::class.java))
         }

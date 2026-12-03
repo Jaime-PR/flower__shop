@@ -23,6 +23,7 @@ class iniciar_sesion_cliente : AppCompatActivity() {
     private lateinit var btnIniciarSesion: MaterialButton
     private lateinit var btnCrearcuenta: MaterialButton
     private lateinit var btnVolver: TextView
+    private lateinit var btnInvitado: MaterialButton
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,6 +74,7 @@ class iniciar_sesion_cliente : AppCompatActivity() {
         btnIniciarSesion = findViewById(R.id.btnIniciarSesion)
         btnCrearcuenta = findViewById(R.id.btnCrearcuenta)
         btnVolver = findViewById(R.id.btnVolver)
+        btnInvitado = findViewById(R.id.btnInvitado)
     }
 
     private fun configurarVisibilidadNavegacion() {
@@ -99,6 +101,26 @@ class iniciar_sesion_cliente : AppCompatActivity() {
 
         btnVolver.setOnClickListener {
             finish()
+        }
+
+        btnInvitado.setOnClickListener {
+            getSharedPreferences("SesionUsuario", Context.MODE_PRIVATE)
+                .edit()
+                .clear()
+                .apply()
+
+            getSharedPreferences("ConfigApp", Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("modo_invitado", true)
+                .apply()
+
+            val volverAtras = intent.getBooleanExtra("volver_atras", false)
+            if (volverAtras) {
+                finish()
+            } else {
+                startActivity(Intent(this, MainActivity::class.java))
+                finish()
+            }
         }
 
         findViewById<LinearLayout>(R.id.navInicio)?.setOnClickListener {
