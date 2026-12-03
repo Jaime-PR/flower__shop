@@ -73,10 +73,12 @@ class pantalla_explorar : AppCompatActivity() {
 
     private fun obtenerIdCliente(): Int {
         val prefs = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
+        val prefsApp = getSharedPreferences("ConfigApp", MODE_PRIVATE)
         val sesionActiva = prefs.getBoolean("sesion_activa", false)
+        val esInvitado = prefsApp.getBoolean("modo_invitado", false)
         val tipoUsuario = prefs.getString("tipo_usuario", "")
 
-        if (sesionActiva && tipoUsuario == "cliente") {
+        if (sesionActiva && !esInvitado && tipoUsuario == "cliente") {
             val idPrefs = prefs.getInt("id_cliente", 0)
             if (idPrefs > 0) return idPrefs
         }
@@ -185,6 +187,12 @@ class pantalla_explorar : AppCompatActivity() {
 
     fun mostrarMensaje(mensaje: String) {
         Toast.makeText(this, mensaje, Toast.LENGTH_SHORT).show()
+    }
+
+    fun irAIniciarSesion() {
+        val intentLogin = Intent(this, iniciar_sesion_cliente::class.java)
+        intentLogin.putExtra("volver_atras", true)
+        startActivity(intentLogin)
     }
 
     fun abrirDetalleProducto(idProducto: Int, idCliente: Int) {

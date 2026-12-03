@@ -60,7 +60,6 @@ class clsCarritoPresentador(
 
     fun eliminarProducto(producto: dataProductoCarrito) {
         if (idCliente <= 0) {
-            vista.mostrarError("Inicia sesión para modificar el carrito")
             return
         }
 
@@ -76,6 +75,15 @@ class clsCarritoPresentador(
             } catch (e: Exception) {
                 vista.mostrarError("Error al eliminar producto: " + e.localizedMessage)
             }
+        }
+    }
+
+    fun finalizarCompra() {
+        if (idCliente <= 0) {
+            vista.mostrarMensaje("Por favor inicia sesión para continuar con la compra.")
+            vista.irAIniciarSesion()
+        } else {
+            vista.irAEnvio(idCliente)
         }
     }
 }

@@ -139,11 +139,6 @@ class clsExplorarPresentador(
     }
 
     fun agregarProductoAlCarrito(producto: dataProductoItem, cantidad: Int = 1) {
-        if (idCliente <= 0) {
-            vista.mostrarError("No se encontró un cliente activo")
-            return
-        }
-
         if (!producto.disponible) {
             vista.mostrarError("Producto sin disponibilidad")
             return

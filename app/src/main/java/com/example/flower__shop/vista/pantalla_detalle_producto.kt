@@ -51,7 +51,7 @@ class pantalla_detalle_producto : AppCompatActivity() {
         navPerfil = findViewById(R.id.navPerfil)
 
         val idProducto = intent.getIntExtra("id_producto", 0)
-        val idCliente = intent.getIntExtra("id_cliente", 0)
+        val idCliente = obtenerIdCliente()
 
         presentador = clsDetalleProductoPresentador(this, idProducto, idCliente)
         presentador.iniciar()
@@ -85,6 +85,36 @@ class pantalla_detalle_producto : AppCompatActivity() {
         navPerfil.setOnClickListener {
             startActivity(Intent(this, pantalla_perfil::class.java))
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val nuevoId = obtenerIdCliente()
+        if (::presentador.isInitialized) {
+            presentador.actualizarCliente(nuevoId)
+        }
+    }
+
+    private fun obtenerIdCliente(): Int {
+        val prefs = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
+        val prefsApp = getSharedPreferences("ConfigApp", MODE_PRIVATE)
+        val sesionActiva = prefs.getBoolean("sesion_activa", false)
+        val esInvitado = prefsApp.getBoolean("modo_invitado", false)
+        val tipoUsuario = prefs.getString("tipo_usuario", "")
+
+        if (sesionActiva && !esInvitado && tipoUsuario == "cliente") {
+            val idPrefs = prefs.getInt("id_cliente", 0)
+            if (idPrefs > 0) return idPrefs
+        }
+        val idIntent = intent.getIntExtra("id_cliente", 0)
+        if (idIntent > 0) return idIntent
+        return 0
+    }
+
+    fun irAIniciarSesion() {
+        val intentLogin = Intent(this, iniciar_sesion_cliente::class.java)
+        intentLogin.putExtra("volver_atras", true)
+        startActivity(intentLogin)
     }
 
     fun mostrarDetalleProducto(producto: dataDetalleProductoResponse) {

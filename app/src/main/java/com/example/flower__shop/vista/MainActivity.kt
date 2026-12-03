@@ -112,6 +112,47 @@ class MainActivity : AppCompatActivity() {
         rvProductosDestacados.adapter = productoDestacadoAdapter
     }
 
+    private fun obtenerIdCliente(): Int {
+        val prefs = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
+        val prefsApp = getSharedPreferences("ConfigApp", MODE_PRIVATE)
+
+        val sesionActiva = prefs.getBoolean("sesion_activa", false)
+        val esInvitado = prefsApp.getBoolean("modo_invitado", false)
+        val tipoUsuario = prefs.getString("tipo_usuario", "")
+
+        if (sesionActiva && !esInvitado && tipoUsuario == "cliente") {
+            val idPrefs = prefs.getInt("id_cliente", 0)
+            if (idPrefs > 0) return idPrefs
+        }
+        return 0
+    }
+
+    fun irAIniciarSesion() {
+        val intentLogin = Intent(this, iniciar_sesion_cliente::class.java)
+        intentLogin.putExtra("volver_atras", true)
+        startActivity(intentLogin)
+    }
+
+    fun irAExplorar(idMotivo: Int = 0) {
+        val intent = Intent(this, pantalla_explorar::class.java)
+        if (idMotivo > 0) {
+            intent.putExtra("id_motivo", idMotivo)
+        }
+        startActivity(intent)
+    }
+
+    fun irACarrito() {
+        val intent = Intent(this, pantalla_carrito::class.java)
+        startActivity(intent)
+    }
+
+    fun abrirDetalleProducto(idProducto: Int, idCliente: Int) {
+        val intent = Intent(this, pantalla_detalle_producto::class.java)
+        intent.putExtra("id_producto", idProducto)
+        intent.putExtra("id_cliente", idCliente)
+        startActivity(intent)
+    }
+
     private fun configurarEventos() {
         btnBuscar.setOnClickListener {
             val intent = Intent(this, pantalla_explorar::class.java)

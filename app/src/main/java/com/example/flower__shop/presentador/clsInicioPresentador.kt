@@ -2,6 +2,7 @@ package com.example.flower__shop.presentador
 
 import com.example.flower__shop.modelo.clsCarritoModelo
 import com.example.flower__shop.modelo.clsInicioModelo
+import com.example.flower__shop.modelo.dataMotivo
 import com.example.flower__shop.modelo.dataProductoItem
 import com.example.flower__shop.vista.MainActivity
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,22 @@ class clsInicioPresentador(
     fun iniciar() {
         cargarOcasiones()
         cargarProductosDestacados()
+    }
+
+    fun seleccionarOcasion(ocasion: dataMotivo) {
+        vista.irAExplorar(ocasion.idMotivo)
+    }
+
+    fun abrirExplorar() {
+        vista.irAExplorar()
+    }
+
+    fun abrirCarrito() {
+        vista.irACarrito()
+    }
+
+    fun verDetalleProducto(producto: dataProductoItem, idCliente: Int) {
+        vista.abrirDetalleProducto(producto.idProducto, idCliente)
     }
 
     fun cargarOcasiones() {
