@@ -114,7 +114,7 @@
                     android:id="@+id/txtDisponibilidad"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Disponible"
+                    android:text="Disponible (99)"
                     android:textColor="#E30B7B"
                     android:textSize="15sp"
                     android:textStyle="bold" />
