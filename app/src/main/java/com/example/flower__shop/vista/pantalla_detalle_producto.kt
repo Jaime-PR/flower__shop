@@ -122,8 +122,13 @@ class pantalla_detalle_producto : AppCompatActivity() {
         txtPrecio.text = "$${String.format("%.2f", producto.precio)}"
         txtDescripcion.text = producto.descripcion ?: "Sin descripción disponible"
 
-        if (producto.disponible) {
-            txtDisponibilidad.text = "Disponible"
+        if (producto.disponible && producto.cantidadMaxima > 0) {
+            val etiquetaCantidad = if (producto.cantidadMaxima == 1) {
+                "Disponible (1)"
+            } else {
+                "Disponible (${producto.cantidadMaxima})"
+            }
+            txtDisponibilidad.text = etiquetaCantidad
             btnAgregarCarrito.isEnabled = true
             btnAgregarCarrito.text = "AGREGAR AL CARRITO · $${String.format("%.2f", producto.precio)}"
         } else {
