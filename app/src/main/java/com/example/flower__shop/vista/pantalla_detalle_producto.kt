@@ -2,12 +2,11 @@ package com.example.flower__shop.vista
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.bumptech.glide.Glide
+import androidx.viewpager2.widget.ViewPager2
 import com.example.flower__shop.R
 import com.example.flower__shop.modelo.dataDetalleProductoResponse
 import com.example.flower__shop.presentador.clsDetalleProductoPresentador
@@ -20,7 +19,8 @@ class pantalla_detalle_producto : AppCompatActivity() {
 
     private lateinit var txtHeaderCarrito: TextView
     private lateinit var btnVolverCatalogo: TextView
-    private lateinit var imgProductoDestacado: ImageView
+    private lateinit var vpImagenesProducto: ViewPager2
+    private lateinit var carruselAdapter: CarruselAdapter
     private lateinit var txtNombreProducto: TextView
     private lateinit var txtPrecio: TextView
     private lateinit var txtDisponibilidad: TextView
@@ -38,7 +38,7 @@ class pantalla_detalle_producto : AppCompatActivity() {
 
         txtHeaderCarrito = findViewById(R.id.txtHeaderCarrito)
         btnVolverCatalogo = findViewById(R.id.btnVolverCatalogo)
-        imgProductoDestacado = findViewById(R.id.imgProductoDestacado)
+        vpImagenesProducto = findViewById(R.id.vpImagenesProducto)
         txtNombreProducto = findViewById(R.id.txtNombreProducto)
         txtPrecio = findViewById(R.id.txtPrecio)
         txtDisponibilidad = findViewById(R.id.txtDisponibilidad)
@@ -50,8 +50,11 @@ class pantalla_detalle_producto : AppCompatActivity() {
         navCarrito = findViewById(R.id.navCarrito)
         navPerfil = findViewById(R.id.navPerfil)
 
+        carruselAdapter = CarruselAdapter()
+        vpImagenesProducto.adapter = carruselAdapter
+
         val idProducto = intent.getIntExtra("id_producto", 0)
-        val idCliente = obtenerIdCliente()
+        val idCliente = intent.getIntExtra("id_cliente", 0)
 
         presentador = clsDetalleProductoPresentador(this, idProducto, idCliente)
         presentador.iniciar()
@@ -87,48 +90,14 @@ class pantalla_detalle_producto : AppCompatActivity() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        val nuevoId = obtenerIdCliente()
-        if (::presentador.isInitialized) {
-            presentador.actualizarCliente(nuevoId)
-        }
-    }
-
-    private fun obtenerIdCliente(): Int {
-        val prefs = getSharedPreferences("SesionUsuario", MODE_PRIVATE)
-        val prefsApp = getSharedPreferences("ConfigApp", MODE_PRIVATE)
-        val sesionActiva = prefs.getBoolean("sesion_activa", false)
-        val esInvitado = prefsApp.getBoolean("modo_invitado", false)
-        val tipoUsuario = prefs.getString("tipo_usuario", "")
-
-        if (sesionActiva && !esInvitado && tipoUsuario == "cliente") {
-            val idPrefs = prefs.getInt("id_cliente", 0)
-            if (idPrefs > 0) return idPrefs
-        }
-        val idIntent = intent.getIntExtra("id_cliente", 0)
-        if (idIntent > 0) return idIntent
-        return 0
-    }
-
-    fun irAIniciarSesion() {
-        val intentLogin = Intent(this, iniciar_sesion_cliente::class.java)
-        intentLogin.putExtra("volver_atras", true)
-        startActivity(intentLogin)
-    }
-
     fun mostrarDetalleProducto(producto: dataDetalleProductoResponse) {
         txtNombreProducto.text = producto.nombre
         txtPrecio.text = "$${String.format("%.2f", producto.precio)}"
         txtDescripcion.text = producto.descripcion ?: "Sin descripción disponible"
 
-        if (producto.disponible && producto.cantidadMaxima > 0) {
-            val etiquetaCantidad = if (producto.cantidadMaxima == 1) {
-                "Disponible (1)"
-            } else {
-                "Disponible (${producto.cantidadMaxima})"
-            }
-            txtDisponibilidad.text = etiquetaCantidad
+        val stockReal = producto.cantidadMaxima
+        if (producto.disponible && stockReal > 0) {
+            txtDisponibilidad.text = "Disponibles ($stockReal)"
             btnAgregarCarrito.isEnabled = true
             btnAgregarCarrito.text = "AGREGAR AL CARRITO · $${String.format("%.2f", producto.precio)}"
         } else {
@@ -137,17 +106,28 @@ class pantalla_detalle_producto : AppCompatActivity() {
             btnAgregarCarrito.text = "PRODUCTO AGOTADO"
         }
 
-        val urlImagenCompleta = producto.imagenUrl?.let { ruta ->
-            if (ruta.startsWith("http")) ruta else RetroFitCliente.BASE_URL + ruta
+        val origenImagenes = if (producto.imagenes.isNotEmpty()) {
+            producto.imagenes
+        } else {
+            listOfNotNull(producto.imagenUrl)
         }
 
-        if (!urlImagenCompleta.isNullOrEmpty()) {
-            Glide.with(this)
-                .load(urlImagenCompleta)
-                .placeholder(android.R.drawable.ic_menu_gallery)
-                .error(android.R.drawable.stat_notify_error)
-                .into(imgProductoDestacado)
+        val urlsCompletas = origenImagenes.mapNotNull { ruta ->
+            val limpia = ruta.trim()
+            if (limpia.isEmpty()) {
+                null
+            } else if (limpia.startsWith("http://") || limpia.startsWith("https://")) {
+                limpia
+            } else if (limpia.startsWith("foto.php") || limpia.startsWith("img/")) {
+                "https://jaimeapr.somos4a.org/Flower_Shop/$limpia"
+            } else {
+                val baseSinSlash = RetroFitCliente.BASE_URL.trimEnd('/')
+                "$baseSinSlash/${limpia.removePrefix("/")}"
+            }
         }
+
+        carruselAdapter.actualizarImagenes(urlsCompletas)
+        vpImagenesProducto.setCurrentItem(0, false)
     }
 
     fun mostrarMensaje(mensaje: String?) {
