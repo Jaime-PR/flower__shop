@@ -13,6 +13,7 @@ data class dataDetalleProductoResponse(
     @SerialName("descripcion") val descripcion: String? = null,
     @SerialName("detalles") val detalles: String? = null,
     @SerialName("imagen_url") val imagenUrl: String? = null,
+    @SerialName("imagenes") val imagenes: List<String> = emptyList(),
     @SerialName("motivos") val motivos: List<String> = emptyList(),
     @SerialName("disponible") val disponible: Boolean = false,
     @SerialName("cantidad_maxima") val cantidadMaxima: Int = 0
